@@ -7,10 +7,12 @@ import {
   deleteSet,
   getSession,
   listExercises,
+  listProgress,
   listSchedule,
   listSessions,
   updateSession,
   type Exercise,
+  type ProgressEntry,
   type ScheduleEntry,
   type SessionDetail,
 } from '../api/client';
@@ -29,10 +31,39 @@ function todayISODate() {
   return local.toISOString().slice(0, 10);
 }
 
+function progressKey(exerciseId: number | null, name: string): string {
+  return exerciseId !== null ? `id:${exerciseId}` : `name:${name}`;
+}
+
+// Builds a lookup of each exercise's most recent performance from BEFORE
+// today, so today's cards can show a target to match or beat. Progress is
+// ordered ascending by date, so later entries simply overwrite earlier ones,
+// leaving the most recent per key.
+function buildLastLookup(progress: ProgressEntry[], today: string): Map<string, ProgressEntry> {
+  const map = new Map<string, ProgressEntry>();
+  for (const entry of progress) {
+    if (entry.performed_at >= today) continue;
+    map.set(progressKey(entry.exercise_id, entry.exercise_name), entry);
+  }
+  return map;
+}
+
+function formatLastEntry(entry: ProgressEntry): string {
+  if (entry.exercise_type === 'cardio') {
+    const parts: string[] = [];
+    if (entry.duration_seconds > 0) parts.push(`${(entry.duration_seconds / 60).toFixed(1)} min`);
+    if (entry.distance > 0) parts.push(`${entry.distance} mi`);
+    if (entry.avg_heart_rate > 0) parts.push(`${Math.round(entry.avg_heart_rate)} bpm avg`);
+    return parts.join(' · ');
+  }
+  return `${entry.weight} lbs × ${entry.reps} reps × ${entry.sets} sets`;
+}
+
 function TodayPage({ onUnauthorized }: TodayPageProps) {
   const [scheduleToday, setScheduleToday] = useState<ScheduleEntry[]>([]);
   const [detail, setDetail] = useState<SessionDetail | null>(null);
   const [exercises, setExercises] = useState<Exercise[]>([]);
+  const [progress, setProgress] = useState<ProgressEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [startingId, setStartingId] = useState<number | null>(null);
@@ -61,6 +92,9 @@ function TodayPage({ onUnauthorized }: TodayPageProps) {
     load();
     listExercises()
       .then(setExercises)
+      .catch(() => {});
+    listProgress()
+      .then(setProgress)
       .catch(() => {});
   }, []);
 
@@ -129,6 +163,11 @@ function TodayPage({ onUnauthorized }: TodayPageProps) {
   const scheduledExerciseIds = new Set(scheduleToday.map((e) => e.exercise_id));
   const extraExercises = detail?.exercises.filter((ex) => !scheduledExerciseIds.has(ex.exercise_id ?? -1)) ?? [];
   const doneCount = scheduleToday.filter((entry) => detail?.exercises.some((ex) => ex.exercise_id === entry.exercise_id)).length;
+  const lastLookup = buildLastLookup(progress, todayISODate());
+  function lastSummaryFor(exerciseId: number | null, name: string) {
+    const last = lastLookup.get(progressKey(exerciseId, name));
+    return last && formatLastEntry(last);
+  }
 
   const videoExercises = [
     ...scheduleToday.map((entry) => ({
@@ -152,6 +191,7 @@ function TodayPage({ onUnauthorized }: TodayPageProps) {
           <div className="exercise-grid">
             {scheduleToday.map((entry) => {
               const sessionExercise = detail?.exercises.find((ex) => ex.exercise_id === entry.exercise_id);
+              const lastSummary = lastSummaryFor(entry.exercise_id, entry.name);
               if (sessionExercise) {
                 return (
                   <ExerciseLog
@@ -160,6 +200,7 @@ function TodayPage({ onUnauthorized }: TodayPageProps) {
                     onRemoveExercise={() => handleRemoveExercise(sessionExercise.id)}
                     onRemoveSet={handleRemoveSet}
                     onLogged={load}
+                    lastSummary={lastSummary}
                   />
                 );
               }
@@ -175,6 +216,7 @@ function TodayPage({ onUnauthorized }: TodayPageProps) {
                       {startingId === entry.exercise_id ? 'Starting…' : 'Log'}
                     </button>
                   </div>
+                  {lastSummary && <p className="last-performance">Last time: {lastSummary}</p>}
                 </div>
               );
             })}
@@ -195,6 +237,7 @@ function TodayPage({ onUnauthorized }: TodayPageProps) {
                 onRemoveExercise={() => handleRemoveExercise(ex.id)}
                 onRemoveSet={handleRemoveSet}
                 onLogged={load}
+                lastSummary={lastSummaryFor(ex.exercise_id, ex.name)}
               />
             ))}
           </div>

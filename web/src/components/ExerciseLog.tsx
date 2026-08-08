@@ -6,6 +6,7 @@ interface ExerciseLogProps {
   onRemoveExercise: () => void;
   onRemoveSet: (id: number) => void;
   onLogged: () => void;
+  lastSummary?: string;
 }
 
 function formatCardioSet(s: SessionDetail['exercises'][number]['sets'][number]): string {
@@ -20,7 +21,7 @@ function formatCardioSet(s: SessionDetail['exercises'][number]['sets'][number]):
   return parts.join(' · ') || 'No details';
 }
 
-function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged }: ExerciseLogProps) {
+function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged, lastSummary }: ExerciseLogProps) {
   const isCardio = exercise.exercise_type === 'cardio';
   const [expanded, setExpanded] = useState(exercise.sets.length === 0);
   const [reps, setReps] = useState('');
@@ -82,6 +83,8 @@ function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged }: Exer
 
       {expanded && (
         <>
+          {lastSummary && <p className="last-performance">Last time: {lastSummary}</p>}
+
           {exercise.sets.length > 0 && (
             <ul className="sets-list">
               {exercise.sets.map((s) => (
