@@ -1,0 +1,145 @@
+import { useState, type FormEvent } from 'react';
+import { addSet, type SessionDetail } from '../api/client';
+
+interface ExerciseLogProps {
+  exercise: SessionDetail['exercises'][number];
+  onRemoveExercise: () => void;
+  onRemoveSet: (id: number) => void;
+  onLogged: () => void;
+}
+
+function formatCardioSet(s: SessionDetail['exercises'][number]['sets'][number]): string {
+  const parts: string[] = [];
+  if (s.duration_seconds > 0) {
+    const mins = Math.floor(s.duration_seconds / 60);
+    const secs = s.duration_seconds % 60;
+    parts.push(secs ? `${mins}:${secs.toString().padStart(2, '0')} min` : `${mins} min`);
+  }
+  if (s.distance > 0) parts.push(`${s.distance} mi`);
+  if (s.avg_heart_rate > 0) parts.push(`${s.avg_heart_rate} bpm avg`);
+  return parts.join(' · ') || 'No details';
+}
+
+function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged }: ExerciseLogProps) {
+  const isCardio = exercise.exercise_type === 'cardio';
+  const [expanded, setExpanded] = useState(exercise.sets.length === 0);
+  const [reps, setReps] = useState('');
+  const [weight, setWeight] = useState('');
+  const [durationMin, setDurationMin] = useState('');
+  const [distance, setDistance] = useState('');
+  const [avgHeartRate, setAvgHeartRate] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  async function handleSubmit(e: FormEvent) {
+    e.preventDefault();
+    const nextSetNumber = exercise.sets.length + 1;
+
+    if (isCardio) {
+      const durationSeconds = Math.round((Number(durationMin) || 0) * 60);
+      const distanceNum = Number(distance) || 0;
+      const heartRateNum = Number(avgHeartRate) || 0;
+      if (!durationSeconds && !distanceNum && !heartRateNum) return;
+
+      setSubmitting(true);
+      try {
+        await addSet(exercise.id, nextSetNumber, { durationSeconds, distance: distanceNum, avgHeartRate: heartRateNum });
+        setDurationMin('');
+        setDistance('');
+        setAvgHeartRate('');
+        onLogged();
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
+    const repsNum = Number(reps);
+    if (!repsNum) return;
+    setSubmitting(true);
+    try {
+      await addSet(exercise.id, nextSetNumber, { reps: repsNum, weight: Number(weight) || 0 });
+      setReps('');
+      onLogged();
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  const lastSet = exercise.sets[exercise.sets.length - 1];
+  const summary =
+    exercise.sets.length === 0
+      ? 'Nothing logged'
+      : isCardio
+        ? `${exercise.sets.length} logged · last ${formatCardioSet(lastSet)}`
+        : `${exercise.sets.length} set${exercise.sets.length > 1 ? 's' : ''} · last ${lastSet.reps} reps @ ${lastSet.weight} lbs`;
+
+  return (
+    <div className="exercise-log">
+      <button type="button" className="exercise-toggle" onClick={() => setExpanded((v) => !v)}>
+        <span className="exercise-name">{exercise.name}</span>
+        <span className="exercise-summary">{summary}</span>
+      </button>
+
+      {expanded && (
+        <>
+          {exercise.sets.length > 0 && (
+            <ul className="sets-list">
+              {exercise.sets.map((s) => (
+                <li key={s.id}>
+                  {isCardio ? formatCardioSet(s) : `Set ${s.set_number}: ${s.reps} reps @ ${s.weight} lbs`}
+                  <button type="button" onClick={() => onRemoveSet(s.id)}>
+                    ×
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <form onSubmit={handleSubmit} className="set-form">
+            {isCardio ? (
+              <>
+                <input
+                  type="number"
+                  placeholder="Duration (min)"
+                  value={durationMin}
+                  onChange={(e) => setDurationMin(e.target.value)}
+                  step="0.5"
+                  min={0}
+                />
+                <input
+                  type="number"
+                  placeholder="Distance (mi)"
+                  value={distance}
+                  onChange={(e) => setDistance(e.target.value)}
+                  step="0.01"
+                  min={0}
+                />
+                <input
+                  type="number"
+                  placeholder="Avg heart rate (bpm)"
+                  value={avgHeartRate}
+                  onChange={(e) => setAvgHeartRate(e.target.value)}
+                  min={0}
+                />
+              </>
+            ) : (
+              <>
+                <input type="number" placeholder="Reps" value={reps} onChange={(e) => setReps(e.target.value)} required min={1} />
+                <input type="number" placeholder="Weight" value={weight} onChange={(e) => setWeight(e.target.value)} step="0.5" />
+              </>
+            )}
+            <button type="submit" disabled={submitting}>
+              Log {isCardio ? 'entry' : 'set'}
+            </button>
+          </form>
+
+          <button type="button" className="remove-exercise" onClick={onRemoveExercise}>
+            Remove exercise
+          </button>
+        </>
+      )}
+    </div>
+  );
+}
+
+export default ExerciseLog;
