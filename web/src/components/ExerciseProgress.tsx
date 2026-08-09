@@ -11,6 +11,7 @@ interface ExerciseProgressProps {
 
 function ExerciseProgress({ name, exerciseType, entries, collapsed, onToggle }: ExerciseProgressProps) {
   const isCardio = exerciseType === 'cardio';
+  const isStretch = exerciseType === 'stretch';
 
   const charts = isCardio
     ? [
@@ -33,26 +34,47 @@ function ExerciseProgress({ name, exerciseType, entries, collapsed, onToggle }: 
           formatValue: (v: number) => `${v} bpm`,
         },
       ]
-    : [
-        {
-          title: 'Weight (lbs)',
-          color: 'var(--chart-series-1)',
-          points: entries.map((e) => ({ date: e.performed_at, value: e.weight })),
-          formatValue: (v: number) => `${v} lbs`,
-        },
-        {
-          title: 'Reps',
-          color: 'var(--chart-series-2)',
-          points: entries.map((e) => ({ date: e.performed_at, value: e.reps })),
-          formatValue: (v: number) => `${v} reps`,
-        },
-        {
-          title: 'Sets',
-          color: 'var(--chart-series-3)',
-          points: entries.map((e) => ({ date: e.performed_at, value: e.sets })),
-          formatValue: (v: number) => `${v} sets`,
-        },
-      ];
+    : isStretch
+      ? [
+          {
+            title: 'Reps',
+            color: 'var(--chart-series-1)',
+            points: entries.map((e) => ({ date: e.performed_at, value: e.reps })),
+            formatValue: (v: number) => `${v} reps`,
+          },
+          {
+            title: 'Hold time (sec)',
+            color: 'var(--chart-series-2)',
+            points: entries.filter((e) => e.duration_seconds > 0).map((e) => ({ date: e.performed_at, value: e.duration_seconds })),
+            formatValue: (v: number) => `${v}s`,
+          },
+          {
+            title: 'Sets',
+            color: 'var(--chart-series-3)',
+            points: entries.map((e) => ({ date: e.performed_at, value: e.sets })),
+            formatValue: (v: number) => `${v} sets`,
+          },
+        ]
+      : [
+          {
+            title: 'Weight (lbs)',
+            color: 'var(--chart-series-1)',
+            points: entries.map((e) => ({ date: e.performed_at, value: e.weight })),
+            formatValue: (v: number) => `${v} lbs`,
+          },
+          {
+            title: 'Reps',
+            color: 'var(--chart-series-2)',
+            points: entries.map((e) => ({ date: e.performed_at, value: e.reps })),
+            formatValue: (v: number) => `${v} reps`,
+          },
+          {
+            title: 'Sets',
+            color: 'var(--chart-series-3)',
+            points: entries.map((e) => ({ date: e.performed_at, value: e.sets })),
+            formatValue: (v: number) => `${v} sets`,
+          },
+        ];
 
   return (
     <div className="progress-exercise">

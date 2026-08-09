@@ -21,14 +21,22 @@ function formatCardioSet(s: SessionDetail['exercises'][number]['sets'][number]):
   return parts.join(' · ') || 'No details';
 }
 
+function formatStretchSet(s: SessionDetail['exercises'][number]['sets'][number]): string {
+  const parts = [`${s.reps} reps`];
+  if (s.duration_seconds > 0) parts.push(`${s.duration_seconds}s hold`);
+  return parts.join(' · ');
+}
+
 function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged, lastSummary }: ExerciseLogProps) {
   const isCardio = exercise.exercise_type === 'cardio';
+  const isStretch = exercise.exercise_type === 'stretch';
   const [expanded, setExpanded] = useState(exercise.sets.length === 0);
   const [reps, setReps] = useState('');
   const [weight, setWeight] = useState('');
   const [durationMin, setDurationMin] = useState('');
   const [distance, setDistance] = useState('');
   const [avgHeartRate, setAvgHeartRate] = useState('');
+  const [holdSeconds, setHoldSeconds] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   async function handleSubmit(e: FormEvent) {
@@ -54,6 +62,21 @@ function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged, lastSu
       return;
     }
 
+    if (isStretch) {
+      const repsNum = Number(reps);
+      if (!repsNum) return;
+      setSubmitting(true);
+      try {
+        await addSet(exercise.id, nextSetNumber, { reps: repsNum, durationSeconds: Number(holdSeconds) || 0 });
+        setReps('');
+        setHoldSeconds('');
+        onLogged();
+      } finally {
+        setSubmitting(false);
+      }
+      return;
+    }
+
     const repsNum = Number(reps);
     if (!repsNum) return;
     setSubmitting(true);
@@ -72,7 +95,9 @@ function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged, lastSu
       ? 'Nothing logged'
       : isCardio
         ? `${exercise.sets.length} logged · last ${formatCardioSet(lastSet)}`
-        : `${exercise.sets.length} set${exercise.sets.length > 1 ? 's' : ''} · last ${lastSet.reps} reps @ ${lastSet.weight} lbs`;
+        : isStretch
+          ? `${exercise.sets.length} set${exercise.sets.length > 1 ? 's' : ''} · last ${formatStretchSet(lastSet)}`
+          : `${exercise.sets.length} set${exercise.sets.length > 1 ? 's' : ''} · last ${lastSet.reps} reps @ ${lastSet.weight} lbs`;
 
   return (
     <div className="exercise-log">
@@ -89,7 +114,11 @@ function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged, lastSu
             <ul className="sets-list">
               {exercise.sets.map((s) => (
                 <li key={s.id}>
-                  {isCardio ? formatCardioSet(s) : `Set ${s.set_number}: ${s.reps} reps @ ${s.weight} lbs`}
+                  {isCardio
+                    ? formatCardioSet(s)
+                    : isStretch
+                      ? `Set ${s.set_number}: ${formatStretchSet(s)}`
+                      : `Set ${s.set_number}: ${s.reps} reps @ ${s.weight} lbs`}
                   <button type="button" onClick={() => onRemoveSet(s.id)}>
                     ×
                   </button>
@@ -122,6 +151,17 @@ function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged, lastSu
                   placeholder="Avg heart rate (bpm)"
                   value={avgHeartRate}
                   onChange={(e) => setAvgHeartRate(e.target.value)}
+                  min={0}
+                />
+              </>
+            ) : isStretch ? (
+              <>
+                <input type="number" placeholder="Reps" value={reps} onChange={(e) => setReps(e.target.value)} required min={1} />
+                <input
+                  type="number"
+                  placeholder="Hold time (sec, optional)"
+                  value={holdSeconds}
+                  onChange={(e) => setHoldSeconds(e.target.value)}
                   min={0}
                 />
               </>

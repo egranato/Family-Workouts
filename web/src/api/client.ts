@@ -157,7 +157,7 @@ export interface Set {
   created_at: string;
 }
 
-export type ExerciseType = 'strength' | 'cardio';
+export type ExerciseType = 'strength' | 'cardio' | 'stretch';
 
 export interface SessionExercise {
   id: number;

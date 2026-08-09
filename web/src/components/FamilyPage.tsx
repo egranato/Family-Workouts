@@ -76,17 +76,24 @@ function FamilyPage() {
   const selected = compareGroups.find((g) => g.key === selectedKey) ?? compareGroups[0];
 
   const isCardio = selected?.exerciseType === 'cardio';
+  const isStretch = selected?.exerciseType === 'stretch';
   const metrics = isCardio
     ? [
         { title: 'Duration (min)', get: (e: ActivityProgressEntry) => (e.duration_seconds > 0 ? e.duration_seconds / 60 : null), format: (v: number) => `${v.toFixed(1)} min` },
         { title: 'Distance (mi)', get: (e: ActivityProgressEntry) => (e.distance > 0 ? e.distance : null), format: (v: number) => `${v} mi` },
         { title: 'Avg heart rate (bpm)', get: (e: ActivityProgressEntry) => (e.avg_heart_rate > 0 ? Math.round(e.avg_heart_rate) : null), format: (v: number) => `${v} bpm` },
       ]
-    : [
-        { title: 'Weight (lbs)', get: (e: ActivityProgressEntry) => e.weight, format: (v: number) => `${v} lbs` },
-        { title: 'Reps', get: (e: ActivityProgressEntry) => e.reps, format: (v: number) => `${v} reps` },
-        { title: 'Sets', get: (e: ActivityProgressEntry) => e.sets, format: (v: number) => `${v} sets` },
-      ];
+    : isStretch
+      ? [
+          { title: 'Reps', get: (e: ActivityProgressEntry) => e.reps, format: (v: number) => `${v} reps` },
+          { title: 'Hold time (sec)', get: (e: ActivityProgressEntry) => (e.duration_seconds > 0 ? e.duration_seconds : null), format: (v: number) => `${v}s` },
+          { title: 'Sets', get: (e: ActivityProgressEntry) => e.sets, format: (v: number) => `${v} sets` },
+        ]
+      : [
+          { title: 'Weight (lbs)', get: (e: ActivityProgressEntry) => e.weight, format: (v: number) => `${v} lbs` },
+          { title: 'Reps', get: (e: ActivityProgressEntry) => e.reps, format: (v: number) => `${v} reps` },
+          { title: 'Sets', get: (e: ActivityProgressEntry) => e.sets, format: (v: number) => `${v} sets` },
+        ];
 
   return (
     <div className="panel family">

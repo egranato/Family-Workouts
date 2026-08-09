@@ -36,8 +36,8 @@ type exerciseInput struct {
 }
 
 func normalizeExerciseType(t string) string {
-	if t == "cardio" {
-		return "cardio"
+	if t == "cardio" || t == "stretch" {
+		return t
 	}
 	return "strength"
 }

@@ -24,6 +24,9 @@ func (h *Handlers) Register(mux *http.ServeMux) {
 	mux.Handle("POST /admin/users", h.auth.RequireAuth(auth.RequireAdmin(http.HandlerFunc(h.createUser))))
 	mux.Handle("GET /admin/users", h.auth.RequireAuth(auth.RequireAdmin(http.HandlerFunc(h.listUsers))))
 
+	// Temporary one-off import tool. Remove after the historical cardio import is done.
+	mux.Handle("POST /admin/import/cardio-history", h.auth.RequireAuth(auth.RequireAdmin(http.HandlerFunc(h.importCardioHistory))))
+
 	mux.Handle("GET /me", h.auth.RequireAuth(http.HandlerFunc(h.getMe)))
 	mux.Handle("PATCH /me", h.auth.RequireAuth(http.HandlerFunc(h.updateProfile)))
 	mux.Handle("PUT /me/password", h.auth.RequireAuth(http.HandlerFunc(h.changePassword)))

@@ -56,6 +56,12 @@ function formatLastEntry(entry: ProgressEntry): string {
     if (entry.avg_heart_rate > 0) parts.push(`${Math.round(entry.avg_heart_rate)} bpm avg`);
     return parts.join(' · ');
   }
+  if (entry.exercise_type === 'stretch') {
+    const parts = [`${entry.reps} reps`];
+    if (entry.duration_seconds > 0) parts.push(`${entry.duration_seconds}s hold`);
+    parts.push(`${entry.sets} sets`);
+    return parts.join(' · ');
+  }
   return `${entry.weight} lbs × ${entry.reps} reps × ${entry.sets} sets`;
 }
 

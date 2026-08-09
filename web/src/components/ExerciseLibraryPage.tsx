@@ -2,6 +2,12 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { createExercise, deleteExercise, listExercises, updateExercise, type Exercise, type ExerciseType } from '../api/client';
 import VideoEmbed from './VideoEmbed';
 
+function exerciseTypeLabel(type: ExerciseType): string {
+  if (type === 'cardio') return 'Cardio';
+  if (type === 'stretch') return 'Stretch';
+  return 'Strength';
+}
+
 function ExerciseLibraryPage() {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [name, setName] = useState('');
@@ -84,6 +90,7 @@ function ExerciseLibraryPage() {
             <select value={exerciseType} onChange={(e) => setExerciseType(e.target.value as ExerciseType)}>
               <option value="strength">Strength</option>
               <option value="cardio">Cardio</option>
+              <option value="stretch">Stretch</option>
             </select>
           </label>
           <button type="submit" disabled={submitting || !name}>
@@ -100,12 +107,12 @@ function ExerciseLibraryPage() {
                   {ex.video_url ? (
                     <button type="button" className="link" onClick={() => setExpandedId(expandedId === ex.id ? null : ex.id)}>
                       {ex.name}
-                      {ex.exercise_type === 'cardio' && <span className="exercise-type-badge">Cardio</span>}
+                      {ex.exercise_type !== 'strength' && <span className="exercise-type-badge">{exerciseTypeLabel(ex.exercise_type)}</span>}
                     </button>
                   ) : (
                     <span className="exercise-name-plain">
                       {ex.name}
-                      {ex.exercise_type === 'cardio' && <span className="exercise-type-badge">Cardio</span>}
+                      {ex.exercise_type !== 'strength' && <span className="exercise-type-badge">{exerciseTypeLabel(ex.exercise_type)}</span>}
                     </span>
                   )}
                   <div className="entry-actions">
