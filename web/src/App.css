@@ -237,9 +237,50 @@
   .panel.session-detail,
   .panel.exercise-library,
   .panel.history,
-  .panel.family {
+  .panel.family,
+  .panel.export {
     max-width: none;
     width: 100%;
+  }
+
+  .export-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .export-section-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+
+    h2 {
+      margin: 0;
+    }
+  }
+
+  .export-table-wrapper {
+    overflow-x: auto;
+  }
+
+  .export-table-wrapper table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .export-table-wrapper th,
+  .export-table-wrapper td {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    text-align: left;
+  }
+
+  .export-table-wrapper th {
+    color: var(--text-h);
+    background: var(--accent-bg);
   }
 
   .exercise-library-columns {

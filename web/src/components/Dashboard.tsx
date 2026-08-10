@@ -8,8 +8,9 @@ import SchedulePage from './SchedulePage';
 import FamilyPage from './FamilyPage';
 import ProfilePage from './ProfilePage';
 import AdminUsersPage from './AdminUsersPage';
+import ExportPage from './ExportPage';
 
-type View = 'today' | 'history' | 'exercises' | 'schedule' | 'family' | 'profile' | 'admin';
+type View = 'today' | 'history' | 'exercises' | 'schedule' | 'family' | 'profile' | 'admin' | 'export';
 
 const VIEW_TITLES: Record<View, string> = {
   today: 'Today',
@@ -19,6 +20,7 @@ const VIEW_TITLES: Record<View, string> = {
   family: 'Family',
   profile: 'Profile',
   admin: 'Admin',
+  export: 'Export data',
 };
 
 interface DashboardProps {
@@ -100,9 +102,11 @@ function Dashboard({ onLogout }: DashboardProps) {
         <ProfilePage
           user={user}
           onUpdated={(displayName, username) => setUser({ ...user, display_name: displayName, username })}
+          onExport={() => handleNav('export')}
         />
       )}
       {view === 'admin' && user?.is_admin && <AdminUsersPage />}
+      {view === 'export' && <ExportPage onBack={() => handleNav('profile')} />}
     </section>
   );
 }

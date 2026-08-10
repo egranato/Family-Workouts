@@ -4,9 +4,10 @@ import { changePassword, updateProfile, type CurrentUser } from '../api/client';
 interface ProfilePageProps {
   user: CurrentUser;
   onUpdated: (displayName: string, username: string) => void;
+  onExport: () => void;
 }
 
-function ProfilePage({ user, onUpdated }: ProfilePageProps) {
+function ProfilePage({ user, onUpdated, onExport }: ProfilePageProps) {
   const [displayName, setDisplayName] = useState(user.display_name);
   const [username, setUsername] = useState(user.username);
   const [profileStatus, setProfileStatus] = useState('');
@@ -87,6 +88,13 @@ function ProfilePage({ user, onUpdated }: ProfilePageProps) {
         </button>
         {passwordStatus && <p>{passwordStatus}</p>}
       </form>
+
+      <div>
+        <h2>Export data</h2>
+        <button type="button" onClick={onExport}>
+          View and export CSVs
+        </button>
+      </div>
     </div>
   );
 }
