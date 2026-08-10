@@ -33,7 +33,8 @@ function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged, lastSu
   const [expanded, setExpanded] = useState(exercise.sets.length === 0);
   const [reps, setReps] = useState('');
   const [weight, setWeight] = useState('');
-  const [durationMin, setDurationMin] = useState('');
+  const [durationMinutes, setDurationMinutes] = useState('');
+  const [durationSecondsInput, setDurationSecondsInput] = useState('');
   const [distance, setDistance] = useState('');
   const [avgHeartRate, setAvgHeartRate] = useState('');
   const [holdSeconds, setHoldSeconds] = useState('');
@@ -44,7 +45,7 @@ function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged, lastSu
     const nextSetNumber = exercise.sets.length + 1;
 
     if (isCardio) {
-      const durationSeconds = Math.round((Number(durationMin) || 0) * 60);
+      const durationSeconds = (Number(durationMinutes) || 0) * 60 + (Number(durationSecondsInput) || 0);
       const distanceNum = Number(distance) || 0;
       const heartRateNum = Number(avgHeartRate) || 0;
       if (!durationSeconds && !distanceNum && !heartRateNum) return;
@@ -52,7 +53,8 @@ function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged, lastSu
       setSubmitting(true);
       try {
         await addSet(exercise.id, nextSetNumber, { durationSeconds, distance: distanceNum, avgHeartRate: heartRateNum });
-        setDurationMin('');
+        setDurationMinutes('');
+        setDurationSecondsInput('');
         setDistance('');
         setAvgHeartRate('');
         onLogged();
@@ -132,11 +134,18 @@ function ExerciseLog({ exercise, onRemoveExercise, onRemoveSet, onLogged, lastSu
               <>
                 <input
                   type="number"
-                  placeholder="Duration (min)"
-                  value={durationMin}
-                  onChange={(e) => setDurationMin(e.target.value)}
-                  step="0.5"
+                  placeholder="Minutes"
+                  value={durationMinutes}
+                  onChange={(e) => setDurationMinutes(e.target.value)}
                   min={0}
+                />
+                <input
+                  type="number"
+                  placeholder="Seconds"
+                  value={durationSecondsInput}
+                  onChange={(e) => setDurationSecondsInput(e.target.value)}
+                  min={0}
+                  max={59}
                 />
                 <input
                   type="number"
