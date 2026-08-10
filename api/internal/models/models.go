@@ -35,6 +35,27 @@ type Exercise struct {
 	CreatedAt    string `json:"created_at"`
 }
 
+type SleepEntry struct {
+	ID          int64   `json:"id"`
+	UserID      int64   `json:"user_id"`
+	PerformedAt string  `json:"performed_at"`
+	Hours       float64 `json:"hours"`
+	Quality     int     `json:"quality"`
+	Note        string  `json:"note"`
+	CreatedAt   string  `json:"created_at"`
+}
+
+type PainEntry struct {
+	ID          int64  `json:"id"`
+	UserID      int64  `json:"user_id"`
+	PerformedAt string `json:"performed_at"`
+	Location    string `json:"location"`
+	Severity    int    `json:"severity"`
+	Impact      string `json:"impact"`
+	Note        string `json:"note"`
+	CreatedAt   string `json:"created_at"`
+}
+
 type ScheduleEntry struct {
 	ID         int64  `json:"id"`
 	UserID     int64  `json:"user_id"`

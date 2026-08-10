@@ -8,6 +8,25 @@ function exerciseTypeLabel(type: ExerciseType): string {
   return 'Strength';
 }
 
+function normalizeExerciseName(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function stripTrailingS(name: string): string {
+  return name.endsWith('s') ? name.slice(0, -1) : name;
+}
+
+// Loose enough to catch "Pull Ups" vs "Pull-ups" vs "Pullup" while typing a
+// new exercise name, without being a full fuzzy-match library.
+function isLikelyDuplicate(a: string, b: string): boolean {
+  const na = normalizeExerciseName(a);
+  const nb = normalizeExerciseName(b);
+  if (!na || !nb) return false;
+  if (na === nb) return true;
+  if (stripTrailingS(na) === stripTrailingS(nb)) return true;
+  return na.length >= 3 && nb.length >= 3 && (na.includes(nb) || nb.includes(na));
+}
+
 function ExerciseLibraryPage() {
   const [exercises, setExercises] = useState<Exercise[]>([]);
   const [name, setName] = useState('');
@@ -17,6 +36,7 @@ function ExerciseLibraryPage() {
   const [error, setError] = useState('');
   const [expandedId, setExpandedId] = useState<number | null>(null);
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [editName, setEditName] = useState('');
   const [editVideoUrl, setEditVideoUrl] = useState('');
 
   function load() {
@@ -56,19 +76,25 @@ function ExerciseLibraryPage() {
 
   function handleEditStart(ex: Exercise) {
     setEditingId(ex.id);
+    setEditName(ex.name);
     setEditVideoUrl(ex.video_url);
   }
 
   async function handleEditSave(e: FormEvent, ex: Exercise) {
     e.preventDefault();
     try {
-      await updateExercise(ex.id, ex.name, editVideoUrl, ex.exercise_type);
+      await updateExercise(ex.id, editName, editVideoUrl, ex.exercise_type);
       setEditingId(null);
       load();
     } catch {
       setError('Failed to update exercise');
     }
   }
+
+  const trimmedName = name.trim();
+  const showingDuplicates = trimmedName.length > 0;
+  const potentialDuplicates = showingDuplicates ? exercises.filter((ex) => isLikelyDuplicate(ex.name, trimmedName)) : [];
+  const listToShow = showingDuplicates ? potentialDuplicates : exercises;
 
   return (
     <div className="panel exercise-library">
@@ -99,9 +125,10 @@ function ExerciseLibraryPage() {
         </form>
 
         <div>
-          <h2>Exercises</h2>
+          <h2>{showingDuplicates ? 'Possible matches' : 'Exercises'}</h2>
+          {showingDuplicates && potentialDuplicates.length === 0 && <p className="last-performance">No matches — this looks new.</p>}
           <ul className="exercise-list">
-            {exercises.map((ex) => (
+            {listToShow.map((ex) => (
               <li key={ex.id}>
                 <div className="exercise-row">
                   {ex.video_url ? (
@@ -117,7 +144,7 @@ function ExerciseLibraryPage() {
                   )}
                   <div className="entry-actions">
                     <button type="button" onClick={() => handleEditStart(ex)}>
-                      {ex.video_url ? 'Edit video' : 'Add video'}
+                      Edit
                     </button>
                     <button type="button" onClick={() => handleDelete(ex.id)}>
                       Delete
@@ -127,11 +154,11 @@ function ExerciseLibraryPage() {
 
                 {editingId === ex.id ? (
                   <form className="set-form" onSubmit={(e) => handleEditSave(e, ex)}>
+                    <input value={editName} onChange={(e) => setEditName(e.target.value)} placeholder="Name" required autoFocus />
                     <input
                       value={editVideoUrl}
                       onChange={(e) => setEditVideoUrl(e.target.value)}
                       placeholder="https://youtube.com/..."
-                      autoFocus
                     />
                     <button type="submit">Save</button>
                     <button type="button" onClick={() => setEditingId(null)}>

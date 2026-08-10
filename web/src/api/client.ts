@@ -238,6 +238,57 @@ export async function updateExercise(id: number, name: string, videoUrl: string,
   await api.patch(`/exercises/${id}`, { name, video_url: videoUrl, exercise_type: exerciseType });
 }
 
+export interface SleepEntry {
+  id: number;
+  user_id: number;
+  performed_at: string;
+  hours: number;
+  quality: number;
+  note: string;
+  created_at: string;
+}
+
+export async function listSleep() {
+  const { data } = await api.get<SleepEntry[]>('/sleep');
+  return data;
+}
+
+export async function upsertSleep(performedAt: string, hours: number, quality: number, note: string) {
+  const { data } = await api.post<{ id: number }>('/sleep', { performed_at: performedAt, hours, quality, note });
+  return data.id;
+}
+
+export async function deleteSleep(id: number) {
+  await api.delete(`/sleep/${id}`);
+}
+
+export type PainImpact = 'noticeable' | 'modified_activity' | 'stopped_activity';
+
+export interface PainEntry {
+  id: number;
+  user_id: number;
+  performed_at: string;
+  location: string;
+  severity: number;
+  impact: PainImpact;
+  note: string;
+  created_at: string;
+}
+
+export async function listPain() {
+  const { data } = await api.get<PainEntry[]>('/pain');
+  return data;
+}
+
+export async function createPain(performedAt: string, location: string, severity: number, impact: PainImpact, note: string) {
+  const { data } = await api.post<{ id: number }>('/pain', { performed_at: performedAt, location, severity, impact, note });
+  return data.id;
+}
+
+export async function deletePain(id: number) {
+  await api.delete(`/pain/${id}`);
+}
+
 export async function deleteExercise(id: number) {
   await api.delete(`/exercises/${id}`);
 }

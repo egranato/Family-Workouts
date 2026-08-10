@@ -20,6 +20,8 @@ import ExerciseLog from './ExerciseLog';
 import ExercisePicker from './ExercisePicker';
 import SessionNotes from './SessionNotes';
 import SessionVideos from './SessionVideos';
+import SleepLog from './SleepLog';
+import PainLog from './PainLog';
 
 interface TodayPageProps {
   onUnauthorized: () => void;
@@ -257,6 +259,9 @@ function TodayPage({ onUnauthorized }: TodayPageProps) {
       {pickerOpen && (
         <ExercisePicker exercises={exercises} onSelect={handleAddOneOff} onClose={() => setPickerOpen(false)} />
       )}
+
+      <SleepLog />
+      <PainLog />
 
       {detail && <SessionNotes notes={detail.session.notes} onSave={handleSaveNotes} />}
 

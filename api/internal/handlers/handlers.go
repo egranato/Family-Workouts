@@ -24,14 +24,19 @@ func (h *Handlers) Register(mux *http.ServeMux) {
 	mux.Handle("POST /admin/users", h.auth.RequireAuth(auth.RequireAdmin(http.HandlerFunc(h.createUser))))
 	mux.Handle("GET /admin/users", h.auth.RequireAuth(auth.RequireAdmin(http.HandlerFunc(h.listUsers))))
 
-	// Temporary one-off import tool. Remove after the historical cardio import is done.
-	mux.Handle("POST /admin/import/cardio-history", h.auth.RequireAuth(auth.RequireAdmin(http.HandlerFunc(h.importCardioHistory))))
-
 	mux.Handle("GET /me", h.auth.RequireAuth(http.HandlerFunc(h.getMe)))
 	mux.Handle("PATCH /me", h.auth.RequireAuth(http.HandlerFunc(h.updateProfile)))
 	mux.Handle("PUT /me/password", h.auth.RequireAuth(http.HandlerFunc(h.changePassword)))
 
 	mux.Handle("GET /progress", h.auth.RequireAuth(http.HandlerFunc(h.listProgress)))
+
+	mux.Handle("GET /sleep", h.auth.RequireAuth(http.HandlerFunc(h.listSleep)))
+	mux.Handle("POST /sleep", h.auth.RequireAuth(http.HandlerFunc(h.upsertSleep)))
+	mux.Handle("DELETE /sleep/{id}", h.auth.RequireAuth(http.HandlerFunc(h.deleteSleep)))
+
+	mux.Handle("GET /pain", h.auth.RequireAuth(http.HandlerFunc(h.listPain)))
+	mux.Handle("POST /pain", h.auth.RequireAuth(http.HandlerFunc(h.createPain)))
+	mux.Handle("DELETE /pain/{id}", h.auth.RequireAuth(http.HandlerFunc(h.deletePain)))
 
 	mux.Handle("GET /activity/today", h.auth.RequireAuth(http.HandlerFunc(h.listTodayActivity)))
 	mux.Handle("GET /activity/recent", h.auth.RequireAuth(http.HandlerFunc(h.listRecentActivity)))

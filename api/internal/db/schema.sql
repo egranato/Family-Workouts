@@ -43,6 +43,28 @@ CREATE TABLE IF NOT EXISTS sets (
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+CREATE TABLE IF NOT EXISTS sleep_entries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    performed_at TEXT NOT NULL,
+    hours REAL NOT NULL DEFAULT 0,
+    quality INTEGER NOT NULL DEFAULT 0,
+    note TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    UNIQUE(user_id, performed_at)
+);
+
+CREATE TABLE IF NOT EXISTS pain_entries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    performed_at TEXT NOT NULL,
+    location TEXT NOT NULL,
+    severity INTEGER NOT NULL DEFAULT 0,
+    impact TEXT NOT NULL DEFAULT 'noticeable',
+    note TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+
 CREATE TABLE IF NOT EXISTS schedule_entries (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
