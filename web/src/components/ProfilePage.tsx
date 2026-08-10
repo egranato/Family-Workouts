@@ -51,6 +51,13 @@ function ProfilePage({ user, onUpdated, onExport }: ProfilePageProps) {
 
   return (
     <div className="panel">
+      <div className="profile-export">
+        <h2>Export data</h2>
+        <button type="button" onClick={onExport}>
+          View and export CSVs
+        </button>
+      </div>
+
       <form onSubmit={handleProfileSubmit}>
         <h2>Info</h2>
         <label>
@@ -88,13 +95,6 @@ function ProfilePage({ user, onUpdated, onExport }: ProfilePageProps) {
         </button>
         {passwordStatus && <p>{passwordStatus}</p>}
       </form>
-
-      <div>
-        <h2>Export data</h2>
-        <button type="button" onClick={onExport}>
-          View and export CSVs
-        </button>
-      </div>
     </div>
   );
 }

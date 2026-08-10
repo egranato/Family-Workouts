@@ -243,6 +243,27 @@
     width: 100%;
   }
 
+  .profile-export {
+    padding: 16px;
+    border: 1px solid var(--accent-border);
+    background: var(--accent-bg);
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    h2 {
+      margin: 0;
+      color: var(--accent);
+    }
+
+    button {
+      align-self: flex-start;
+      border-color: var(--accent-border);
+      color: var(--accent);
+    }
+  }
+
   .export-section {
     display: flex;
     flex-direction: column;
