@@ -44,7 +44,7 @@ function ExportTable<T>({ title, filename, columns, rows }: ExportTableProps<T>)
               {rows.map((row, i) => (
                 <tr key={i}>
                   {columns.map((c) => (
-                    <td key={c.key}>{c.value(row)}</td>
+                    <td key={c.key}>{c.display ? c.display(row) : c.value(row)}</td>
                   ))}
                 </tr>
               ))}
@@ -83,7 +83,7 @@ function ExportPage({ onBack }: ExportPageProps) {
     { key: 'exercise', label: 'Exercise', value: (r) => r.exercise_name },
     { key: 'sets', label: 'Sets', value: (r) => r.sets },
     { key: 'reps', label: 'Reps', value: (r) => r.reps },
-    { key: 'weight', label: 'Weight (lbs)', value: (r) => r.weight },
+    { key: 'weight', label: 'Weight (lbs)', value: (r) => r.weight, display: (r) => (r.weight === 0 ? 'Body Weight' : r.weight) },
   ];
 
   const cardioColumns: CsvColumn<ProgressEntry>[] = [

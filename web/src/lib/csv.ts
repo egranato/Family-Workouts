@@ -2,6 +2,7 @@ export interface CsvColumn<T> {
   key: string;
   label: string;
   value: (row: T) => string | number;
+  display?: (row: T) => string | number;
 }
 
 function escapeCsvValue(value: string | number): string {
