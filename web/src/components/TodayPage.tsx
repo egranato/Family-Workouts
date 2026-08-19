@@ -12,6 +12,7 @@ import {
   listSessions,
   updateSession,
   type Exercise,
+  type ExerciseType,
   type ProgressEntry,
   type ScheduleEntry,
   type SessionDetail,
@@ -35,6 +36,28 @@ function todayISODate() {
 
 function progressKey(exerciseId: number | null, name: string): string {
   return exerciseId !== null ? `id:${exerciseId}` : `name:${name}`;
+}
+
+const TYPE_ORDER: ExerciseType[] = ['strength', 'cardio', 'stretch'];
+
+const TYPE_LABELS: Record<ExerciseType, string> = {
+  strength: 'Strength',
+  cardio: 'Cardio',
+  stretch: 'Stretch',
+};
+
+function groupByType<T>(items: T[], typeOf: (item: T) => ExerciseType): [ExerciseType, T[]][] {
+  const groups = new Map<ExerciseType, T[]>();
+  for (const item of items) {
+    const type = typeOf(item);
+    const list = groups.get(type);
+    if (list) {
+      list.push(item);
+    } else {
+      groups.set(type, [item]);
+    }
+  }
+  return TYPE_ORDER.filter((type) => groups.has(type)).map((type) => [type, groups.get(type)!]);
 }
 
 // Builds a lookup of each exercise's most recent performance from BEFORE
@@ -177,6 +200,15 @@ function TodayPage({ onUnauthorized }: TodayPageProps) {
     return last && formatLastEntry(last);
   }
 
+  function typeForScheduleEntry(entry: ScheduleEntry): ExerciseType {
+    const sessionExercise = detail?.exercises.find((ex) => ex.exercise_id === entry.exercise_id);
+    if (sessionExercise) return sessionExercise.exercise_type;
+    return exercises.find((ex) => ex.id === entry.exercise_id)?.exercise_type ?? 'strength';
+  }
+
+  const scheduleGroups = groupByType(scheduleToday, typeForScheduleEntry);
+  const extraGroups = groupByType(extraExercises, (ex) => ex.exercise_type);
+
   const videoExercises = [
     ...scheduleToday.map((entry) => ({
       id: `schedule-${entry.id}`,
@@ -196,39 +228,44 @@ function TodayPage({ onUnauthorized }: TodayPageProps) {
             {doneCount} of {scheduleToday.length} logged
           </p>
 
-          <div className="exercise-grid">
-            {scheduleToday.map((entry) => {
-              const sessionExercise = detail?.exercises.find((ex) => ex.exercise_id === entry.exercise_id);
-              const lastSummary = lastSummaryFor(entry.exercise_id, entry.name);
-              if (sessionExercise) {
-                return (
-                  <ExerciseLog
-                    key={entry.id}
-                    exercise={sessionExercise}
-                    onRemoveExercise={() => handleRemoveExercise(sessionExercise.id)}
-                    onRemoveSet={handleRemoveSet}
-                    onLogged={load}
-                    lastSummary={lastSummary}
-                  />
-                );
-              }
-              return (
-                <div key={entry.id} className="exercise-log todo">
-                  <div className="exercise-row">
-                    <span className="exercise-name">{entry.name}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleStart(entry.exercise_id)}
-                      disabled={startingId === entry.exercise_id}
-                    >
-                      {startingId === entry.exercise_id ? 'Starting…' : 'Log'}
-                    </button>
-                  </div>
-                  {lastSummary && <p className="last-performance">Last time: {lastSummary}</p>}
-                </div>
-              );
-            })}
-          </div>
+          {scheduleGroups.map(([type, entries]) => (
+            <div key={type} className="exercise-type-group">
+              <h2 className="exercise-type-heading">{TYPE_LABELS[type]}</h2>
+              <div className="exercise-grid">
+                {entries.map((entry) => {
+                  const sessionExercise = detail?.exercises.find((ex) => ex.exercise_id === entry.exercise_id);
+                  const lastSummary = lastSummaryFor(entry.exercise_id, entry.name);
+                  if (sessionExercise) {
+                    return (
+                      <ExerciseLog
+                        key={entry.id}
+                        exercise={sessionExercise}
+                        onRemoveExercise={() => handleRemoveExercise(sessionExercise.id)}
+                        onRemoveSet={handleRemoveSet}
+                        onLogged={load}
+                        lastSummary={lastSummary}
+                      />
+                    );
+                  }
+                  return (
+                    <div key={entry.id} className="exercise-log todo">
+                      <div className="exercise-row">
+                        <span className="exercise-name">{entry.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleStart(entry.exercise_id)}
+                          disabled={startingId === entry.exercise_id}
+                        >
+                          {startingId === entry.exercise_id ? 'Starting…' : 'Log'}
+                        </button>
+                      </div>
+                      {lastSummary && <p className="last-performance">Last time: {lastSummary}</p>}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
         </>
       ) : (
         <p>Nothing scheduled for today.</p>
@@ -237,18 +274,23 @@ function TodayPage({ onUnauthorized }: TodayPageProps) {
       {extraExercises.length > 0 && (
         <>
           <p className="progress">Extra</p>
-          <div className="exercise-grid">
-            {extraExercises.map((ex) => (
-              <ExerciseLog
-                key={ex.id}
-                exercise={ex}
-                onRemoveExercise={() => handleRemoveExercise(ex.id)}
-                onRemoveSet={handleRemoveSet}
-                onLogged={load}
-                lastSummary={lastSummaryFor(ex.exercise_id, ex.name)}
-              />
-            ))}
-          </div>
+          {extraGroups.map(([type, exs]) => (
+            <div key={type} className="exercise-type-group">
+              <h2 className="exercise-type-heading">{TYPE_LABELS[type]}</h2>
+              <div className="exercise-grid">
+                {exs.map((ex) => (
+                  <ExerciseLog
+                    key={ex.id}
+                    exercise={ex}
+                    onRemoveExercise={() => handleRemoveExercise(ex.id)}
+                    onRemoveSet={handleRemoveSet}
+                    onLogged={load}
+                    lastSummary={lastSummaryFor(ex.exercise_id, ex.name)}
+                  />
+                ))}
+              </div>
+            </div>
+          ))}
         </>
       )}
 

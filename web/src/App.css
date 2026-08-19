@@ -533,6 +533,21 @@
     margin: 0;
   }
 
+  .exercise-type-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .exercise-type-heading {
+    font-size: 13px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text);
+    margin: 0;
+  }
+
   .last-performance {
     font-size: 13px;
     color: var(--text);
