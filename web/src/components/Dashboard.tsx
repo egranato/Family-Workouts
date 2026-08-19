@@ -9,6 +9,7 @@ import FamilyPage from './FamilyPage';
 import ProfilePage from './ProfilePage';
 import AdminUsersPage from './AdminUsersPage';
 import ExportPage from './ExportPage';
+import HoldTimer from './HoldTimer';
 
 type View = 'today' | 'history' | 'exercises' | 'schedule' | 'family' | 'profile' | 'admin' | 'export';
 
@@ -52,11 +53,15 @@ function Dashboard({ onLogout }: DashboardProps) {
       <header>
         <span className="page-title">{VIEW_TITLES[view]}</span>
 
-        <button type="button" className="hamburger" aria-label="Menu" onClick={() => setMenuOpen((v) => !v)}>
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
+        <div className="header-actions">
+          <HoldTimer />
+
+          <button type="button" className="hamburger" aria-label="Menu" onClick={() => setMenuOpen((v) => !v)}>
+            <span></span>
+            <span></span>
+            <span></span>
+          </button>
+        </div>
 
         {menuOpen && (
           <>

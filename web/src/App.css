@@ -84,6 +84,12 @@
     color: var(--text-h);
   }
 
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
   .hamburger {
     display: flex;
     flex-direction: column;
@@ -100,6 +106,69 @@
       height: 2px;
       border-radius: 1px;
       background: var(--text-h);
+    }
+  }
+
+  .hold-timer {
+    position: relative;
+  }
+
+  .hold-timer-toggle {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .hold-timer-panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 10;
+    margin-top: 8px;
+    padding: 14px;
+    width: 220px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    box-shadow: var(--shadow);
+    text-align: left;
+  }
+
+  .hold-timer-display {
+    font-family: var(--mono);
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--text-h);
+    text-align: center;
+  }
+
+  .hold-timer-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+
+    button {
+      flex: 1;
+      min-width: 44px;
+      font-size: 13px;
+      padding: 6px 4px;
+    }
+  }
+
+  .hold-timer-panel label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    font-size: 13px;
+  }
+
+  .hold-timer-controls {
+    display: flex;
+    gap: 8px;
+
+    button {
+      flex: 1;
     }
   }
 
